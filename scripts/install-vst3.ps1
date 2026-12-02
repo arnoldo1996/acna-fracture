@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $root "build\FRACTURE_artefacts\Release\VST3\FRACTURE.vst3"
+$source = Join-Path $root "build\FRACTURE_artefacts\Release\VST3\ACNA FRACTURE.vst3"
 
 if (-not (Test-Path $source)) {
     throw "Built plugin not found at $source. Run .\scripts\build.ps1 first."
@@ -26,7 +26,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw "Administrator rights are required to write to $Vst3Root. Reopen PowerShell as Administrator."
 }
 
-$destination = Join-Path $Vst3Root "FRACTURE.vst3"
+$destination = Join-Path $Vst3Root "ACNA FRACTURE.vst3"
 
 if (Test-Path $destination) {
     Remove-Item $destination -Recurse -Force

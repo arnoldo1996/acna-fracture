@@ -79,8 +79,8 @@ Write-Host "Building: $($targets -join ', ')" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { throw "FRACTURE build failed with exit code $LASTEXITCODE." }
 
 $releaseDir = Join-Path $buildPath "FRACTURE_artefacts\$Config"
-$vst3 = Join-Path $releaseDir "VST3\FRACTURE.vst3"
-$standalone = Join-Path $releaseDir "Standalone\FRACTURE.exe"
+$vst3 = Join-Path $releaseDir "VST3\ACNA FRACTURE.vst3"
+$standalone = Join-Path $releaseDir "Standalone\ACNA FRACTURE.exe"
 $smokeTest = Join-Path $buildPath "FRACTURE_SmokeTest_artefacts\$Config\FRACTURE_SmokeTest.exe"
 
 if (-not (Test-Path $vst3)) { throw "VST3 bundle was not produced at $vst3" }

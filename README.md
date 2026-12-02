@@ -1,4 +1,4 @@
-# FRACTURE
+# ACNA FRACTURE
 
 **ACNA Audio - generative drum instrument and polymetric step sequencer.**
 

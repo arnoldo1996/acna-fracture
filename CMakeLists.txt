@@ -43,8 +43,10 @@ juce_add_plugin(FRACTURE
     COMPANY_NAME "ACNA Audio"
     BUNDLE_ID "audio.acna.fracture"
     PLUGIN_MANUFACTURER_CODE Acna
-    PLUGIN_CODE Frct
-    PRODUCT_NAME "FRACTURE"
+    PLUGIN_CODE AcFr
+    PRODUCT_NAME "ACNA FRACTURE"
+    PLUGIN_CATEGORY "Instrument"
+    VST3_CATEGORIES "Instrument"
     DESCRIPTION "Generative drum synthesis, polymetric sequencing, and punchy percussion."
     FORMATS VST3 Standalone
     IS_SYNTH TRUE
@@ -53,7 +55,9 @@ juce_add_plugin(FRACTURE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD ${FRACTURE_COPY_PLUGIN_AFTER_BUILD}
-)
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Assets/acna-icon.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/Assets/acna-icon.png"
+    )
 
 juce_generate_juce_header(FRACTURE)
 
@@ -173,8 +177,8 @@ if (TARGET FRACTURE_VST3)
         COMMAND ${CMAKE_COMMAND} -E make_directory "${FRACTURE_SYSTEM_VST3_DIR}"
         COMMAND ${CMAKE_COMMAND} -E copy_directory
                 "$<TARGET_GENEX_EVAL:FRACTURE_VST3,$<TARGET_PROPERTY:FRACTURE_VST3,JUCE_PLUGIN_ARTEFACT_FILE>>"
-                "${FRACTURE_SYSTEM_VST3_DIR}/FRACTURE.vst3"
+                "${FRACTURE_SYSTEM_VST3_DIR}/ACNA FRACTURE.vst3"
         DEPENDS FRACTURE_VST3
-        COMMENT "Installing FRACTURE.vst3 to ${FRACTURE_SYSTEM_VST3_DIR}"
+        COMMENT "Installing ACNA FRACTURE.vst3 to ${FRACTURE_SYSTEM_VST3_DIR}"
         VERBATIM)
 endif()

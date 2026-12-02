@@ -287,6 +287,9 @@ private:
     std::unique_ptr<juce::FileChooser> renderFileChooser;
     juce::ThreadPool renderThreadPool { 1 };
     int paletteIndex = -1;
+    int paramPaletteSeen = -1;
+    int appliedBrandMode = -1;
+    bool brandModeActive = true;
     int stepMode = 2;
     int selectedTrack = 0;
     int selectedStep = 0;

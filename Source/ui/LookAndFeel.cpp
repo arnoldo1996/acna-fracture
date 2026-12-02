@@ -1,5 +1,7 @@
 #include "LookAndFeel.h"
 
+#include "AcnaBrandTheme.h"
+
 #include <cmath>
 
 using fracture::ui::labelFont;
@@ -14,6 +16,12 @@ namespace
         { juce::Colour (0xff0c151c), juce::Colour (0xff13212b), juce::Colour (0xff1c303d), juce::Colour (0xff294352), juce::Colour (0xffe0f0f7), juce::Colour (0xff8ba8b7), juce::Colour (0xff55d9ff), juce::Colour (0xffa1ffd9) },
         { juce::Colour (0xff190e11), juce::Colour (0xff251519), juce::Colour (0xff351f24), juce::Colour (0xff482b32), juce::Colour (0xfff4e2e6), juce::Colour (0xffae8e94), juce::Colour (0xffff536d), juce::Colour (0xffffc857) }
     }};
+
+    FracturePalette brandPalette (acna::brandtheme::Mode mode)
+    {
+        const auto p = acna::brandtheme::makePalette (mode, acna::brandtheme::Product::Fracture);
+        return { p.background, p.surface, p.surfaceAlt, p.border, p.text, p.textMuted, p.accent, p.secondary };
+    }
 }
 
 namespace fracture::ui
@@ -31,7 +39,17 @@ FractureLookAndFeel::FractureLookAndFeel()
 
 void FractureLookAndFeel::setPalette (int index)
 {
-    palette = palettes[static_cast<size_t> (juce::jlimit (0, static_cast<int> (palettes.size()) - 1, index))];
+    applyPalette (palettes[static_cast<size_t> (juce::jlimit (0, static_cast<int> (palettes.size()) - 1, index))]);
+}
+
+void FractureLookAndFeel::setBrandMode (acna::brandtheme::Mode mode)
+{
+    applyPalette (brandPalette (mode));
+}
+
+void FractureLookAndFeel::applyPalette (const FracturePalette& newPalette)
+{
+    palette = newPalette;
     setColour (juce::Label::textColourId, palette.text);
     setColour (juce::TextButton::textColourOffId, palette.text);
     setColour (juce::TextButton::textColourOnId, palette.background);

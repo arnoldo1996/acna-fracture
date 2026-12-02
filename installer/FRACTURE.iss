@@ -6,7 +6,7 @@
 ; Build with scripts\package.ps1 (or: ISCC.exe installer\FRACTURE.iss)
 ; ---------------------------------------------------------------------------
 
-#define AppName "FRACTURE"
+#define AppName "ACNA FRACTURE"
 #ifndef AppVersion
   #define AppVersion "0.7.0"
 #endif
@@ -15,17 +15,20 @@
 #define BuildDir "..\build\FRACTURE_artefacts\Release"
 
 [Setup]
+WizardImageFile=..\Assets\acna-wizard.bmp
+WizardSmallImageFile=..\Assets\acna-wizard-small.bmp
+SetupIconFile=..\Assets\acna-audio.ico
 AppId={#AppId}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
-DefaultDirName={autopf}\ACNA Audio\{#AppName}
-DefaultGroupName=ACNA Audio\{#AppName}
+DefaultDirName={autopf}\ACNA Audio\FRACTURE
+DefaultGroupName=ACNA Audio\FRACTURE
 DisableProgramGroupPage=yes
 DisableDirPage=no
 OutputDir=..\dist
-OutputBaseFilename=FRACTURE-Setup-{#AppVersion}
+OutputBaseFilename=ACNA-FRACTURE-Setup-{#AppVersion}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -33,10 +36,10 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName={#AppName}
-UninstallDisplayIcon={app}\FRACTURE.exe
+UninstallDisplayIcon={app}\ACNA FRACTURE.exe
 VersionInfoVersion={#AppVersion}.0
 VersionInfoCompany={#AppPublisher}
-VersionInfoDescription=FRACTURE - generative drum instrument and polymetric sequencer
+VersionInfoDescription=ACNA FRACTURE - generative drum instrument and polymetric sequencer
 ShowLanguageDialog=no
 
 [Languages]
@@ -47,20 +50,20 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; Standalone application and documentation
-Source: "{#BuildDir}\Standalone\FRACTURE.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BuildDir}\Standalone\ACNA FRACTURE.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; VST3 bundle - the destination is chosen on the VST3 folder page
-Source: "{#BuildDir}\VST3\FRACTURE.vst3\*"; DestDir: "{code:GetVst3Folder}\FRACTURE.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#BuildDir}\VST3\ACNA FRACTURE.vst3\*"; DestDir: "{code:GetVst3Folder}\ACNA FRACTURE.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\FRACTURE (Standalone)"; Filename: "{app}\FRACTURE.exe"
-Name: "{group}\Uninstall FRACTURE"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\FRACTURE"; Filename: "{app}\FRACTURE.exe"; Tasks: desktopicon
+Name: "{group}\ACNA FRACTURE (Standalone)"; Filename: "{app}\ACNA FRACTURE.exe"
+Name: "{group}\Uninstall ACNA FRACTURE"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\ACNA FRACTURE"; Filename: "{app}\ACNA FRACTURE.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\FRACTURE.exe"; Description: "{cm:LaunchProgram,FRACTURE}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ACNA FRACTURE.exe"; Description: "{cm:LaunchProgram,ACNA FRACTURE}"; Flags: nowait postinstall skipifsilent
 
 [Registry]
 Root: HKLM; Subkey: "Software\ACNA Audio\FRACTURE"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"; Flags: uninsdeletekey
@@ -74,8 +77,8 @@ procedure InitializeWizard;
 begin
   Vst3Page := CreateInputDirPage(wpSelectDir,
     'Select VST3 Folder',
-    'Where should FRACTURE.vst3 be installed?',
-    'Setup will create FRACTURE.vst3 inside the folder you choose. The default is the shared VST3 folder scanned by most DAWs.',
+    'Where should ACNA FRACTURE.vst3 be installed?',
+    'Setup will create ACNA FRACTURE.vst3 inside the folder you choose. The default is the shared VST3 folder scanned by most DAWs.',
     False, '');
   Vst3Page.Add('VST3 folder:');
   Vst3Page.Values[0] := ExpandConstant('{commonpf64}\Common Files\VST3');
@@ -96,8 +99,8 @@ begin
   begin
     if CompareText(ExtractFileExt(Trim(Vst3Page.Values[0])), '.vst3') = 0 then
     begin
-      MsgBox('Select the folder that contains your VST3 plugins, not the FRACTURE.vst3 bundle itself.' + #13#10 + #13#10 +
-             'FRACTURE.vst3 will be created inside the selected folder.', mbError, MB_OK);
+      MsgBox('Select the folder that contains your VST3 plugins, not the ACNA FRACTURE.vst3 bundle itself.' + #13#10 + #13#10 +
+             'ACNA FRACTURE.vst3 will be created inside the selected folder.', mbError, MB_OK);
       Result := False;
     end;
   end;
@@ -110,6 +113,7 @@ begin
   if CurUninstallStep = usUninstall then
   begin
     if RegQueryStringValue(HKLM, 'Software\ACNA Audio\FRACTURE', 'VST3Folder', Folder) then
-      DelTree(AddBackslash(Folder) + 'FRACTURE.vst3', True, True, True);
+      DelTree(AddBackslash(Folder) + 'ACNA FRACTURE.vst3', True, True, True);
   end;
 end;
+

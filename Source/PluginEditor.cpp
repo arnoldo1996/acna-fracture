@@ -1,4 +1,6 @@
 #include "PluginEditor.h"
+#include "AcnaUserPaths.h"
+#include "AcnaBrand.h"
 
 using fracture::ui::labelFont;
 using fracture::ui::monoFont;
@@ -539,14 +541,13 @@ FractureAudioProcessorEditor::FractureAudioProcessorEditor (FractureAudioProcess
     setResizable (true, true);
     setResizeLimits (1100, 700, 3280, 1920);
 
-    title.setText ("FRACTURE", juce::dontSendNotification);
+    title.setText ("ACNA FRACTURE", juce::dontSendNotification);
     title.setFont (labelFont (27.0f, juce::Font::bold));
     title.setJustificationType (juce::Justification::centredLeft);
     addAndMakeVisible (title);
 
-    brand.setText ("ACNA AUDIO", juce::dontSendNotification);
-    brand.setFont (monoFont (9.0f, juce::Font::bold));
-    brand.setJustificationType (juce::Justification::centredLeft);
+    brand.setText ({}, juce::dontSendNotification);
+    brand.setVisible (false);
     addAndMakeVisible (brand);
 
     subtitle.setText ("GENERATIVE DRUM SYNTHESIS  //  POLYMETRIC WORKSTATION", juce::dontSendNotification);
@@ -1368,6 +1369,18 @@ void FractureAudioProcessorEditor::refreshPlayhead()
 
 bool FractureAudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 {
+    if (acna::brandtheme::handleThemeKey (key))
+    {
+        brandModeActive = true;
+        paramPaletteSeen = juce::jlimit (0, 4, juce::roundToInt (processor.parameters.getRawParameterValue ("palette")->load()));
+        appliedBrandMode = -1;
+        updatePalette();
+        envelopeEditor.setPalette (lookAndFeel.getPalette());
+        sendLookAndFeelChange();
+        repaint();
+        return true;
+    }
+
     const auto character = key.getTextCharacter();
     const auto command = key.getModifiers().isCommandDown();
 
@@ -1406,10 +1419,35 @@ bool FractureAudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 void FractureAudioProcessorEditor::updatePalette()
 {
     const auto nextPalette = juce::jlimit (0, 4, juce::roundToInt (processor.parameters.getRawParameterValue ("palette")->load()));
-    if (nextPalette == paletteIndex)
-        return;
-    paletteIndex = nextPalette;
-    lookAndFeel.setPalette (paletteIndex);
+
+    // Brand System V1 is the default surface. Choosing one of the five classic
+    // palettes hands control back to the product palette chooser.
+    if (brandModeActive)
+    {
+        if (paramPaletteSeen < 0)
+            paramPaletteSeen = nextPalette;
+        else if (nextPalette != paramPaletteSeen)
+        {
+            brandModeActive = false;
+            paletteIndex = -1;
+        }
+    }
+
+    if (brandModeActive)
+    {
+        const auto brandMode = static_cast<int> (acna::brandtheme::currentMode);
+        if (appliedBrandMode == brandMode)
+            return;
+        appliedBrandMode = brandMode;
+        lookAndFeel.setBrandMode (acna::brandtheme::currentMode);
+    }
+    else
+    {
+        if (nextPalette == paletteIndex)
+            return;
+        paletteIndex = nextPalette;
+        lookAndFeel.setPalette (paletteIndex);
+    }
     for (auto& slider : globalSliders)
         slider.setColour (juce::Slider::textBoxBackgroundColourId, lookAndFeel.getPalette().panel);
     for (auto& row : rows)
@@ -1711,7 +1749,7 @@ void FractureAudioProcessorEditor::startAudioRender (int bars)
     renderButton.setEnabled (false);
     renderButton.setButtonText ("CHOOSE FILE");
     const auto defaultName = "FRACTURE-" + juce::String (bars) + (bars == 1 ? "-bar.wav" : "-bars.wav");
-    const auto defaultFile = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (defaultName);
+    const auto defaultFile = acna::userpaths::renders ("FRACTURE").getChildFile (defaultName);
     renderFileChooser = std::make_unique<juce::FileChooser> ("Render FRACTURE audio", defaultFile, "*.wav");
     juce::Component::SafePointer<FractureAudioProcessorEditor> safe (this);
     renderFileChooser->launchAsync (juce::FileBrowserComponent::saveMode
@@ -1757,6 +1795,14 @@ void FractureAudioProcessorEditor::paint (juce::Graphics& g)
 
     g.fillAll (p.background);
 
+    if (acna::brandtheme::palette().technical)
+    {
+        auto tech = getLocalBounds().toFloat();
+        acna::brandtheme::drawTechnicalGrid (g, tech, p.grid, 28.0f, 0.30f);
+        acna::brandtheme::drawCalibrationMarks (g, tech.removeFromBottom (18.0f),
+                                                p.muted, 40, 0.55f);
+    }
+
     // Suite-style flat header.
     g.setColour (p.panel);
     g.fillRect (0.0f, 0.0f, width, s (designHeaderHeight));
@@ -1765,13 +1811,8 @@ void FractureAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (p.accent);
     g.fillRect (s (24.0f), s (64.0f), s (64.0f), s (2.0f));
 
-    g.setColour (p.raised);
-    g.fillRoundedRectangle (s (24.0f), s (12.0f), s (24.0f), s (24.0f), s (4.0f));
-    g.setColour (p.accent);
-    g.setFont (monoFont (s (12.0f), juce::Font::bold));
-    g.drawText ("F", juce::roundToInt (s (24.0f)), juce::roundToInt (s (12.0f)),
-                juce::roundToInt (s (24.0f)), juce::roundToInt (s (24.0f)),
-                juce::Justification::centred, false);
+    acna::brand::drawMark (g, juce::Rectangle<float> (s (24.0f), s (12.0f), s (24.0f), s (24.0f)),
+                           p.accent, p.accent);
 
     if (synthView)
     {

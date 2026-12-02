@@ -24,8 +24,8 @@ $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
 $releaseDir = Join-Path $root "build\FRACTURE_artefacts\Release"
-$vst3Dir = Join-Path $releaseDir "VST3\FRACTURE.vst3"
-$standaloneExe = Join-Path $releaseDir "Standalone\FRACTURE.exe"
+$vst3Dir = Join-Path $releaseDir "VST3\ACNA FRACTURE.vst3"
+$standaloneExe = Join-Path $releaseDir "Standalone\ACNA FRACTURE.exe"
 $distDir = Join-Path $root "dist"
 $issFile = Join-Path $root "installer\FRACTURE.iss"
 
@@ -53,18 +53,18 @@ function New-PortableZip {
     New-Item -ItemType Directory -Path (Join-Path $stage "VST3") -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $stage "docs") -Force | Out-Null
 
-    Copy-Item $vst3Dir (Join-Path $stage "VST3\FRACTURE.vst3") -Recurse -Force
-    Copy-Item $standaloneExe (Join-Path $stage "FRACTURE.exe") -Force
+    Copy-Item $vst3Dir (Join-Path $stage "VST3\ACNA FRACTURE.vst3") -Recurse -Force
+    Copy-Item $standaloneExe (Join-Path $stage "ACNA FRACTURE.exe") -Force
     Copy-Item (Join-Path $root "README.md") $stage -Force
     Copy-Item (Join-Path $root "docs\*") (Join-Path $stage "docs") -Recurse -Force
 
     @"
 FRACTURE $Version - portable package
 
-1. Copy the folder  VST3\FRACTURE.vst3  to:
-   C:\Program Files\Common Files\VST3\FRACTURE.vst3
+1. Copy the folder  VST3\ACNA FRACTURE.vst3  to:
+   C:\Program Files\Common Files\VST3\ACNA FRACTURE.vst3
 
-2. Run FRACTURE.exe for the standalone application.
+2. Run ACNA FRACTURE.exe for the standalone application.
 
 No registry entries, no uninstaller.
 "@ | Set-Content (Join-Path $stage "INSTALL.txt") -Encoding ASCII
@@ -116,7 +116,7 @@ if ($iscc) {
 
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
-    $setup = Join-Path $distDir "FRACTURE-Setup-$Version.exe"
+    $setup = Join-Path $distDir "ACNA-FRACTURE-Setup-$Version.exe"
 
     if (-not (Test-Path $setup)) { throw "Installer was not produced at $setup" }
 
